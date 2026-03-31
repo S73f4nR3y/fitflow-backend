@@ -14,7 +14,7 @@ export declare class BookingsService {
         paymentId?: string;
         stripePaymentIntentId?: string;
     }): Promise<Booking>;
-    findByUserId(userId: string): Promise<Booking[]>;
+    findByUserId(userId: string, page?: number, pageSize?: number): Promise<any>;
     findById(id: string): Promise<Booking>;
     cancel(id: string, userId: string, reason?: string): Promise<Booking>;
     markAsCompleted(id: string): Promise<Booking>;

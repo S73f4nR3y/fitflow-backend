@@ -25,9 +25,15 @@ export class BookingsController {
   }
 
   @Get('my-bookings')
-  @ApiOperation({ summary: 'Get current user bookings' })
-  async getMyBookings(@Request() req: { user: User }) {
-    return this.bookingsService.findByUserId(req.user.id);
+  @ApiOperation({ summary: 'Get current user bookings with pagination' })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'pageSize', required: false, type: Number })
+  async getMyBookings(
+    @Request() req: { user: User },
+    @Query('page') page?: number,
+    @Query('pageSize') pageSize?: number,
+  ) {
+    return this.bookingsService.findByUserId(req.user.id, page, pageSize);
   }
 
   @Get(':id')

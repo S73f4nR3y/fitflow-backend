@@ -9,7 +9,7 @@ export declare class BookingsController {
     }): Promise<import("./entities/booking.entity").Booking>;
     getMyBookings(req: {
         user: User;
-    }): Promise<import("./entities/booking.entity").Booking[]>;
+    }, page?: number, pageSize?: number): Promise<any>;
     findOne(id: string): Promise<import("./entities/booking.entity").Booking>;
     cancel(id: string, req: {
         user: User;

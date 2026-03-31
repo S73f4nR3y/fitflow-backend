@@ -54,12 +54,24 @@ let BookingsService = class BookingsService {
         await this.classesService.incrementParticipants(data.scheduleId);
         return savedBooking;
     }
-    async findByUserId(userId) {
-        return this.bookingRepository.find({
+    async findByUserId(userId, page, pageSize) {
+        const pageNum = page || 1;
+        const size = pageSize || 10;
+        const skip = (pageNum - 1) * size;
+        const [bookings, total] = await this.bookingRepository.findAndCount({
             where: { userId },
-            relations: ['schedule', 'schedule.classEntity', 'schedule.classEntity.instructor'],
-            order: { createdAt: 'DESC' },
+            relations: ['schedule', 'schedule.classEntity', 'schedule.classEntity.instructor', 'schedule.classEntity.instructor.user'],
+            order: { createdAt: 'ASC' },
+            take: size,
+            skip: skip,
         });
+        return {
+            data: bookings,
+            total,
+            page: pageNum,
+            pageSize: size,
+            totalPages: Math.ceil(total / size),
+        };
     }
     async findById(id) {
         const booking = await this.bookingRepository.findOne({

@@ -31,8 +31,8 @@ let BookingsController = class BookingsController {
             stripePaymentIntentId: dto.stripePaymentIntentId,
         });
     }
-    async getMyBookings(req) {
-        return this.bookingsService.findByUserId(req.user.id);
+    async getMyBookings(req, page, pageSize) {
+        return this.bookingsService.findByUserId(req.user.id, page, pageSize);
     }
     async findOne(id) {
         return this.bookingsService.findById(id);
@@ -56,10 +56,14 @@ __decorate([
 ], BookingsController.prototype, "create", null);
 __decorate([
     (0, common_1.Get)('my-bookings'),
-    (0, swagger_1.ApiOperation)({ summary: 'Get current user bookings' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Get current user bookings with pagination' }),
+    (0, swagger_1.ApiQuery)({ name: 'page', required: false, type: Number }),
+    (0, swagger_1.ApiQuery)({ name: 'pageSize', required: false, type: Number }),
     __param(0, (0, common_1.Request)()),
+    __param(1, (0, common_1.Query)('page')),
+    __param(2, (0, common_1.Query)('pageSize')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object]),
+    __metadata("design:paramtypes", [Object, Number, Number]),
     __metadata("design:returntype", Promise)
 ], BookingsController.prototype, "getMyBookings", null);
 __decorate([
