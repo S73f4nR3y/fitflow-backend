@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: fitflow-api
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_PORT_EXTERNAL=3307
+      - DB_USERNAME=root
+      - DB_PASSWORD=fitflow_password
+      - DB_NAME=fitflow
+      - JWT_SECRET=fitflow-jwt-secret-key-change-in-production
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-sk_test_placeholder}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-whsec_placeholder}
+      - CORS_ORIGINS=http://localhost:3000,http://localhost:5173
+    depends_on:
+      mysql:
+        condition: service_healthy
+    volumes:
+      - ./backend/src:/app/src
+      - ./backend/uploads:/app/uploads
+    networks:
+      - fitflow-network
+
+  mysql:
+    image: mysql:8.0
+    container_name: fitflow-mysql
+    ports:
+      - "3307:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=fitflow_password
+      - MYSQL_DATABASE=fitflow
+      - MYSQL_USER=fitflow_user
+      - MYSQL_PASSWORD=fitflow_password
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - fitflow-network
+
+volumes:
+  mysql_data:
+
+networks:
+  fitflow-network:
+    driver: bridge
